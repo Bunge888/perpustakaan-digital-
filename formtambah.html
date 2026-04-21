@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Data</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body style="background:var(--bg); display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px;">
+    <div class="card" style="width:500px; padding:24px;">
+        <h3 id="form-title" style="margin-bottom:20px; color:var(--accent);">Tambah Buku</h3>
+        <div id="dynamic-form"></div>
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn btn-secondary" onclick="window.close()">Batal</button>
+            <button class="btn btn-primary" onclick="submitForm()">Simpan</button>
+        </div>
+    </div>
+    <script type="module">
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        
+        // Ganti dengan konfig Firebase Anda
+        const firebaseConfig = { /* ... SAMA SEPERTI DI main.js ... */ };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const params = new URLSearchParams(window.location.search);
+        const type = params.get('type') || 'buku';
+        
+        document.getElementById('form-title').textContent = type === 'buku' ? 'Tambah Buku Baru' : 'Tambah Anggota Baru';
+        
+        let html = '';
+        if (type === 'buku') {
+            html = `
+                <label>Judul</label><input id="judul" type="text">
+                <label>Pengarang</label><input id="pengarang" type="text">
+                <label>Penerbit</label><input id="penerbit" type="text">
+                <label>Tahun</label><input id="tahun" type="number">
+                <label>Stok</label><input id="stok" type="number" value="1">
+            `;
+        } else {
+            html = `
+                <label>Nama</label><input id="nama" type="text">
+                <label>Username</label><input id="username" type="text">
+                <label>Password</label><input id="password" type="password">
+                <label>Kelas</label><input id="kelas" type="text">
+                <label>Telepon</label><input id="telp" type="text">
+            `;
+        }
+        document.getElementById('dynamic-form').innerHTML = html;
+
+        window.submitForm = async () => {
+            let data;
+            if (type === 'buku') {
+                data = {
+                    judul: document.getElementById('judul').value,
+                    pengarang: document.getElementById('pengarang').value,
+                    penerbit: document.getElementById('penerbit').value,
+                    tahun: parseInt(document.getElementById('tahun').value) || 2024,
+                    stok: parseInt(document.getElementById('stok').value) || 1,
+                    kategori: 'Umum', dipinjam: 0
+                };
+            } else {
+                data = {
+                    nama: document.getElementById('nama').value,
+                    username: document.getElementById('username').value,
+                    password: document.getElementById('password').value,
+                    kelas: document.getElementById('kelas').value,
+                    telp: document.getElementById('telp').value,
+                    role: 'siswa', status: 'aktif'
+                };
+            }
+            
+            try {
+                await addDoc(collection(db, type === 'buku' ? 'books' : 'users'), data);
+                alert('Data berhasil ditambahkan!');
+                window.close();
+            } catch (e) { alert('Gagal: ' + e.message); }
+        };
+    </script>
+</body>
+</html>

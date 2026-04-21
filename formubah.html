@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ubah Data</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body style="background:var(--bg); display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px;">
+    <div class="card" style="width:500px; padding:24px;">
+        <h3 id="form-title" style="margin-bottom:20px; color:var(--accent);">Edit Data</h3>
+        <div id="dynamic-form"></div>
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn btn-secondary" onclick="window.close()">Batal</button>
+            <button class="btn btn-primary" onclick="submitForm()">Update</button>
+        </div>
+    </div>
+    <script type="module">
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        
+        const firebaseConfig = { /* ... SAMA ... */ };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const params = new URLSearchParams(window.location.search);
+        const type = params.get('type');
+        const id = params.get('id');
+        
+        let html = '';
+        if (type === 'buku') {
+            html = `<label>Judul</label><input id="judul" type="text">...`; // field lain
+        } else {
+            html = `<label>Nama</label><input id="nama" type="text">...`;
+        }
+        document.getElementById('dynamic-form').innerHTML = html;
+
+        // Load data
+        (async () => {
+            const snap = await getDoc(doc(db, type === 'buku' ? 'books' : 'users', id));
+            if (snap.exists()) {
+                const d = snap.data();
+                Object.keys(d).forEach(k => { if (document.getElementById(k)) document.getElementById(k).value = d[k]; });
+            }
+        })();
+
+        window.submitForm = async () => {
+            const data = { /* mapping field sesuai type */ };
+            await updateDoc(doc(db, type === 'buku' ? 'books' : 'users', id), data);
+            alert('Data diperbarui!');
+            window.close();
+        };
+    </script>
+</body>
+</html>
